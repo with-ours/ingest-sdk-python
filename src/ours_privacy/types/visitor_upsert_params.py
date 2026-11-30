@@ -353,6 +353,9 @@ class UserProperties(TypedDict, total=False):
 
     gbraid: Optional[str]
 
+    gc_ref_id: Optional[str]
+    """Leading and trailing whitespace is removed before validation."""
+
     gclid: Optional[str]
 
     gender: Optional[str]
@@ -383,6 +386,15 @@ class UserProperties(TypedDict, total=False):
     job_title: Optional[str]
     """Leading and trailing whitespace is removed before validation."""
 
+    katalys_offer_id: Optional[str]
+    """Leading and trailing whitespace is removed before validation."""
+
+    katalys_publisher_id: Optional[str]
+    """Leading and trailing whitespace is removed before validation."""
+
+    katalys_transaction_id: Optional[str]
+    """Leading and trailing whitespace is removed before validation."""
+
     last_name: Optional[str]
     """
     Non-string input is converted to text before validation; clients should send a
@@ -410,6 +422,9 @@ class UserProperties(TypedDict, total=False):
     referrer: Optional[str]
 
     referring_domain: Optional[str]
+
+    renshu_uid: Optional[str]
+    """Leading and trailing whitespace is removed before validation."""
 
     sacid: Optional[str]
     """Leading and trailing whitespace is removed before validation."""
@@ -758,6 +773,14 @@ class DefaultProperties(TypedDict, total=False):
     Ex: gbraid123 Leading and trailing whitespace is removed before validation.
     """
 
+    gc_ref_id: Optional[str]
+    """The Growth Channel tracking ID, captured from the `gc_ref_id` URL parameter.
+
+    Advertisers add `?gc_ref_id={TRACKING_ID}` to their Growth Channel landing URLs.
+    Sent as `ref_id` on Growth Channel postbacks. Ex: gc_ref_abc123 Leading and
+    trailing whitespace is removed before validation.
+    """
+
     gclid: Optional[str]
     """The Google Click ID.
 
@@ -808,6 +831,30 @@ class DefaultProperties(TypedDict, total=False):
 
     is_bot: Union[Optional[str], float, bool, Iterable[object], Mapping[str, object], int, None]
     """Any JSON value: string, number, boolean, array, object, or null."""
+
+    katalys_offer_id: Optional[str]
+    """The Katalys offer ID.
+
+    The Web SDK stores the `offer_id` landing-page parameter under this name only
+    when the link also carries `publisher_id`. Ex: 1001 Leading and trailing
+    whitespace is removed before validation.
+    """
+
+    katalys_publisher_id: Optional[str]
+    """
+    The Katalys publisher (affiliate) ID, captured from the `publisher_id`
+    landing-page parameter on Katalys links. Sent to Katalys as `aff_id`. Ex: 2002
+    Leading and trailing whitespace is removed before validation.
+    """
+
+    katalys_transaction_id: Optional[str]
+    """The Katalys click (transaction) ID.
+
+    The Web SDK stores the `transaction_id` landing-page parameter under this name
+    only when the link also carries `publisher_id`, so another network's
+    `transaction_id` is not captured. Ex: ka_tx_abc123 Leading and trailing
+    whitespace is removed before validation.
+    """
 
     li_fat_id: Optional[str]
     """The LinkedIn Click ID.
@@ -899,6 +946,14 @@ class DefaultProperties(TypedDict, total=False):
     """
     The referring domain of the current page Leading and trailing whitespace is
     removed before validation.
+    """
+
+    renshu_uid: Optional[str]
+    """The Renshu click ID.
+
+    The Web SDK stores the `uid` landing-page parameter under this name. Sent as
+    `uid` on Renshu postbacks. Ex: rs_click_abc123 Leading and trailing whitespace
+    is removed before validation.
     """
 
     sacid: Optional[str]
