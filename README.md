@@ -499,9 +499,11 @@ import ours_privacy
 print(ours_privacy.__version__)
 ```
 
+Version 2.3.0 is the last release that supports Python 3.10.
+
 ## Requirements
 
-Python 3.11 or higher. Version 2.3.0 is the last release that supports Python 3.10.
+Python 3.11 or higher.
 
 ## Contributing
 
