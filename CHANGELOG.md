@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.13.0 (2026-12-07)
+
+Full Changelog: [v2.12.0...v2.13.0](https://github.com/with-ours/ingest-sdk-python/compare/v2.12.0...v2.13.0)
+
+### Features
+
+* **api:** API update.
 ## 2.12.0 (2026-11-30)
 
 Full Changelog: [v2.11.0...v2.12.0](https://github.com/with-ours/ingest-sdk-python/compare/v2.11.0...v2.12.0)
