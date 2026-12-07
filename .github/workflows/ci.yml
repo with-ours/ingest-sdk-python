@@ -22,6 +22,7 @@ jobs:
           enable-cache: false
 
       - name: Install Rye
+        if: hashFiles('uv.lock') == ''
         run: |
           curl -sSf https://rye.astral.sh/get | bash
           echo "$HOME/.rye/shims" >> $GITHUB_PATH
@@ -96,6 +97,7 @@ jobs:
           enable-cache: false
 
       - name: Install Rye
+        if: hashFiles('uv.lock') == ''
         run: |
           curl -sSf https://rye.astral.sh/get | bash
           echo "$HOME/.rye/shims" >> $GITHUB_PATH
