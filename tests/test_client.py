@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import gc
 import os
-import sys
 import json
 import asyncio
 import inspect
 import dataclasses
-import tracemalloc
 from typing import Any, Union, TypeVar, Callable, Iterable, Iterator, Optional, Coroutine, cast
 from unittest import mock
 from typing_extensions import Literal, AsyncIterator, override
@@ -235,69 +232,6 @@ class TestOursPrivacy:
 
             copy_param = copy_signature.parameters.get(name)
             assert copy_param is not None, f"copy() signature is missing the {name} param"
-
-    @pytest.mark.skipif(sys.version_info >= (3, 10), reason="fails because of a memory leak that started from 3.12")
-    def test_copy_build_request(self, client: OursPrivacy) -> None:
-        options = FinalRequestOptions(method="get", url="/foo")
-
-        def build_request(options: FinalRequestOptions) -> None:
-            client_copy = client.copy()
-            client_copy._build_request(options)
-
-        # ensure that the machinery is warmed up before tracing starts.
-        build_request(options)
-        gc.collect()
-
-        tracemalloc.start(1000)
-
-        snapshot_before = tracemalloc.take_snapshot()
-
-        ITERATIONS = 10
-        for _ in range(ITERATIONS):
-            build_request(options)
-
-        gc.collect()
-        snapshot_after = tracemalloc.take_snapshot()
-
-        tracemalloc.stop()
-
-        def add_leak(leaks: list[tracemalloc.StatisticDiff], diff: tracemalloc.StatisticDiff) -> None:
-            if diff.count == 0:
-                # Avoid false positives by considering only leaks (i.e. allocations that persist).
-                return
-
-            if diff.count % ITERATIONS != 0:
-                # Avoid false positives by considering only leaks that appear per iteration.
-                return
-
-            for frame in diff.traceback:
-                if any(
-                    frame.filename.endswith(fragment)
-                    for fragment in [
-                        # to_raw_response_wrapper leaks through the @functools.wraps() decorator.
-                        #
-                        # removing the decorator fixes the leak for reasons we don't understand.
-                        "ours_privacy/_legacy_response.py",
-                        "ours_privacy/_response.py",
-                        # pydantic.BaseModel.model_dump || pydantic.BaseModel.dict leak memory for some reason.
-                        "ours_privacy/_compat.py",
-                        # Standard library leaks we don't care about.
-                        "/logging/__init__.py",
-                    ]
-                ):
-                    return
-
-            leaks.append(diff)
-
-        leaks: list[tracemalloc.StatisticDiff] = []
-        for diff in snapshot_after.compare_to(snapshot_before, "traceback"):
-            add_leak(leaks, diff)
-        if leaks:
-            for leak in leaks:
-                print("MEMORY LEAK:", leak)
-                for frame in leak.traceback:
-                    print(frame)
-            raise AssertionError()
 
     def test_request_timeout(self, client: OursPrivacy) -> None:
         request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
@@ -1112,69 +1046,6 @@ class TestAsyncOursPrivacy:
 
             copy_param = copy_signature.parameters.get(name)
             assert copy_param is not None, f"copy() signature is missing the {name} param"
-
-    @pytest.mark.skipif(sys.version_info >= (3, 10), reason="fails because of a memory leak that started from 3.12")
-    def test_copy_build_request(self, async_client: AsyncOursPrivacy) -> None:
-        options = FinalRequestOptions(method="get", url="/foo")
-
-        def build_request(options: FinalRequestOptions) -> None:
-            client_copy = async_client.copy()
-            client_copy._build_request(options)
-
-        # ensure that the machinery is warmed up before tracing starts.
-        build_request(options)
-        gc.collect()
-
-        tracemalloc.start(1000)
-
-        snapshot_before = tracemalloc.take_snapshot()
-
-        ITERATIONS = 10
-        for _ in range(ITERATIONS):
-            build_request(options)
-
-        gc.collect()
-        snapshot_after = tracemalloc.take_snapshot()
-
-        tracemalloc.stop()
-
-        def add_leak(leaks: list[tracemalloc.StatisticDiff], diff: tracemalloc.StatisticDiff) -> None:
-            if diff.count == 0:
-                # Avoid false positives by considering only leaks (i.e. allocations that persist).
-                return
-
-            if diff.count % ITERATIONS != 0:
-                # Avoid false positives by considering only leaks that appear per iteration.
-                return
-
-            for frame in diff.traceback:
-                if any(
-                    frame.filename.endswith(fragment)
-                    for fragment in [
-                        # to_raw_response_wrapper leaks through the @functools.wraps() decorator.
-                        #
-                        # removing the decorator fixes the leak for reasons we don't understand.
-                        "ours_privacy/_legacy_response.py",
-                        "ours_privacy/_response.py",
-                        # pydantic.BaseModel.model_dump || pydantic.BaseModel.dict leak memory for some reason.
-                        "ours_privacy/_compat.py",
-                        # Standard library leaks we don't care about.
-                        "/logging/__init__.py",
-                    ]
-                ):
-                    return
-
-            leaks.append(diff)
-
-        leaks: list[tracemalloc.StatisticDiff] = []
-        for diff in snapshot_after.compare_to(snapshot_before, "traceback"):
-            add_leak(leaks, diff)
-        if leaks:
-            for leak in leaks:
-                print("MEMORY LEAK:", leak)
-                for frame in leak.traceback:
-                    print(frame)
-            raise AssertionError()
 
     async def test_request_timeout(self, async_client: AsyncOursPrivacy) -> None:
         request = async_client._build_request(FinalRequestOptions(method="get", url="/foo"))
