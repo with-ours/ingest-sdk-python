@@ -21,23 +21,8 @@ jobs:
           version: '0.13.6'
           enable-cache: false
 
-      - name: Install Rye
-        if: hashFiles('uv.lock') == ''
-        run: |
-          curl -sSf https://rye.astral.sh/get | bash
-          echo "$HOME/.rye/shims" >> $GITHUB_PATH
-        env:
-          RYE_VERSION: '0.44.0'
-          RYE_INSTALL_OPTION: '--yes'
-
-      # Rye until the generated scripts move to uv; then remove Rye from this file.
       - name: Install dependencies
-        run: |
-          if grep -q '^\[tool\.uv\]' pyproject.toml; then
-            uv sync --all-extras --locked
-          else
-            rye sync --all-features --no-lock
-          fi
+        run: uv sync --all-extras --locked
 
       - name: Run lints
         run: ./scripts/lint
@@ -96,15 +81,6 @@ jobs:
           version: '0.13.6'
           enable-cache: false
 
-      - name: Install Rye
-        if: hashFiles('uv.lock') == ''
-        run: |
-          curl -sSf https://rye.astral.sh/get | bash
-          echo "$HOME/.rye/shims" >> $GITHUB_PATH
-        env:
-          RYE_VERSION: '0.44.0'
-          RYE_INSTALL_OPTION: '--yes'
-
       - name: Bootstrap
         run: ./scripts/bootstrap
 
@@ -135,13 +111,7 @@ jobs:
       - name: Install locked dependencies
         env:
           TEST_PYTHON: ${{ matrix.python-version }}
-        run: |
-          if [ -f uv.lock ]; then
-            UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/venv" uv sync --locked --all-extras --managed-python --python "$TEST_PYTHON"
-          else
-            uv venv --managed-python --python "$TEST_PYTHON" "$RUNNER_TEMP/venv"
-            uv pip sync --python "$RUNNER_TEMP/venv/bin/python" requirements-dev.lock
-          fi
+        run: UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/venv" uv sync --locked --all-extras --managed-python --python "$TEST_PYTHON"
 
       # Tests run against this mock server when the repository includes one.
       - name: Start mock server
