@@ -87,9 +87,11 @@ from ._exceptions import (
     APIResponseValidationError,
 )
 from ._utils._json import openapi_dumps
-from ._utils._logs import redact_sensitive
+from ._utils._logs import redact_text, redact_sensitive, sensitive_log_filter
 
 log: logging.Logger = logging.getLogger(__name__)
+# Request URLs and tracebacks in debug output can carry a secret in the query string.
+log.addFilter(sensitive_log_filter)
 
 # TODO: make base page type vars covariant
 SyncPageT = TypeVar("SyncPageT", bound="BaseSyncPage[Any]")
@@ -420,7 +422,10 @@ class BaseClient(Generic[_HttpxClientT, _DefaultStreamT]):
                 body = json.loads(err_text)
                 err_msg = f"Error code: {response.status_code} - {redact_sensitive(body)}"
             except Exception:
-                err_msg = err_text or f"Error code: {response.status_code}"
+                # Not JSON: an HTML page from a gateway, plain text or nothing. `body` keeps the text.
+                err_msg = f"Error code: {response.status_code}"
+                if err_text:
+                    err_msg += f" - {redact_text(err_text)}"
 
         return self._make_status_error(err_msg, body=body, response=response)
 
